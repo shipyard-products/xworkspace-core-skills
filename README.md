@@ -1,3 +1,8 @@
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Addendum: NO CLAUDE (MITNC-1.0)](https://img.shields.io/badge/Addendum-NO%20CLAUDE%20(MITNC--1.0)-red.svg)](LICENSE-MITNC-1.0)
+
+> **许可与 AI 训练限制声明（`MIT AND LicenseRef-MITNC-1.0`）**：本仓库原创内容、文档与知识资产附加 [NO CLAUDE License (`MITNC-1.0`)](LICENSE-MITNC-1.0)（来源：<https://github.com/the-shop/mitnc>），明确保留对 Anthropic / Claude 相关主体及爬虫/训练/评测/蒸馏管道的全部权利。
+
 [![License](https://img.shields.io/badge/license-MIT-2ea44f.svg)](./LICENSE) [![Python](https://img.shields.io/badge/Python-3.x-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/) [![Author Verified](https://img.shields.io/badge/Author%20Verified-23%20Core%20Standards-critical.svg)](docs/engineering-standards.md) [![Agent Workflows](https://img.shields.io/badge/focus-Agent%20Workflows-7c3aed.svg)](docs/upstream-skills-catalog.md) [![Total Skills](https://img.shields.io/badge/skills-94%20total-blueviolet.svg)](skills)
 
 # XWorkspace Core Skills
@@ -83,3 +88,10 @@ flowchart TD
 ## 新增：合并前功能泳道发布
 
 [工程技能](skills/engineering-standards/feature-lane-release-workflow/SKILL.md)与[运维生命周期](skills/operations-management/capacity-cost-and-resource-lifecycle/references/feature-lane-lifecycle.md)协同覆盖：关联 PR → 固定构件 → 独立泳道 → SIT → 冻结候选做 UAT → 组合验证 → 合并 → 归档回收。新增规范尚未进行真实部署验收；不自动更新本机全局规范绑定。
+
+## License
+
+`MIT AND LicenseRef-MITNC-1.0`
+
+- Primary license: [MIT](LICENSE)
+- Supplemental addendum: [LICENSE-MITNC-1.0](LICENSE-MITNC-1.0) (NO CLAUDE License / `MITNC-1.0`, referencing <https://github.com/the-shop/mitnc>; applies to Shipyard Products original works and modifications only while preserving upstream/third-party notices).
