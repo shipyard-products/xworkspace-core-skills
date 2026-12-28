@@ -5,6 +5,8 @@ description: AI Workspace Infra branching, PR, release, tagging and incident sta
 
 # Project Development Standard
 
+**Mandatory [vendor-neutral SDK boundary](../references/vendor-neutral-sdk-boundary.md).** Keep every vendor SDK out of core code and artifacts. Default to OpenTelemetry/OTLP and OpenFeature/OFREP. Only independently packaged, optional FluxGate extensions may carry vendor SDKs.
+
 A reusable operational digest for teams running trunk-based development (`main`) alongside
 `release/*` maintenance lines. Treat this as a template: keep the golden rules and direction
 matrix, but replace the CI gate names and any repo-specific paths with the target repo's own.
