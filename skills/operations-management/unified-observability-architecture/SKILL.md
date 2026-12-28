@@ -5,6 +5,8 @@ description: Architectural constraints, collector responsibilities, telemetry to
 
 # Unified Observability Architecture
 
+**Mandatory [vendor-neutral SDK boundary](../../engineering-standards/references/vendor-neutral-sdk-boundary.md).** Keep every vendor SDK out of core code and artifacts. Default to OpenTelemetry/OTLP and OpenFeature/OFREP. Only independently packaged, optional FluxGate extensions may carry vendor SDKs.
+
 All systems must stream telemetry to a centralized, persistent observation plane under uniform architectural constraints, decoupled collector responsibilities, and zero-leak credential governance. Telemetry must be collected actively, buffered reliably against network partitions, and governed through declarative GitOps profiles without fragmented edge storage silos.
 
 Reference basis: [OpenTelemetry Collector Architecture](https://opentelemetry.io/docs/collector/architecture/) for decoupled processing pipelines, and [VictoriaMetrics High-Availability Remote Write Guidelines](https://docs.victoriametrics.com/vmagent/) for robust telemetry buffering and streaming across network boundaries.
@@ -24,8 +26,11 @@ Adopt specialized or converged collector patterns based strictly on runtime capa
   - Collector responsibilities are strictly orthogonal. Never configure duplicate scraping or overlapping delivery for the same telemetry class.
   - Never attempt to replace Kubernetes-native metric scrapers with log processors lacking dynamic API service discovery.
 - **Distributed Tracing (On-Demand)**:
-  - Deploy OpenTelemetry (OTel) Collector selectively when application tracing is required.
+  - Use OTel Collector for centralized OTLP ingestion, filtering, bounded batching and export. Keep an independent neutral stream. Add declarative vendor mapping only in an optional export branch. Do not duplicate mapping in the gateway.
+  - Use FluxGate for optional proxying, scheduling, traffic splitting and vendor SDK adapters. A telemetry failure must never change a flag decision or routing result. Verify counters, histogram units, aggregation temporality and trace correlation independently.
   - Tracing collectors must not displace or duplicate established metrics or logs pipelines.
+
+For an isolated, synthetic test of optional OFREP metric mapping, use the [Collector verification guide](examples/README.md).
 
 ## 2. Centralized Observability and Anti-Silo Mandate
 
