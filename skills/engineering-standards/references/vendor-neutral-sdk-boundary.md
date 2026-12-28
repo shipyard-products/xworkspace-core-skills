@@ -8,6 +8,12 @@ Use neutral contracts first. For telemetry use OpenTelemetry APIs and SDKs with 
 
 If a vendor SDK is necessary, its **only** integration point is an optional FluxGate extension. Build, version, package and release its dependency tree separately. The default FluxGate binary and image must build and run without it. Prefer a standard protocol if it provides the required capability. A runtime switch around a linked vendor package, a browser tag loader, a platform-specific wrapper in a core repository or a renamed shim does not satisfy this rule.
 
+## Build and runtime switches
+
+Keep in-process instrumentation in the workload. For example, use OTel for Gin request spans, database/sql driver spans, outgoing HTTP and asynchronous producer/consumer context propagation. A network proxy alone cannot recover internal spans. Apply the same rule to equivalent libraries in other languages.
+
+Provide a documented compile-time option for each supported target to include the neutral SDK or compile it out. Preserve the application interface with a no-op implementation. A runtime disable or exporter failure must not activate any vendor tracer. Test both artifacts and the enabled binary with collection disabled. Verify trace context continuity across HTTP and task boundaries, one span per intended operation and no secrets in attributes. Vendor-specific metric name and label mapping belongs in the optional extension. Keep flag default values and routing independent of telemetry delivery.
+
 ## Acceptance and migration
 
 1. Name the target product, kernel, artifact and dependency owner. Inspect manifests, resolved production graphs, source imports, startup scripts, dynamically loaded assets and the shipped artifact or SBOM. Distinguish tooling, test-only references and protocol strings from executable dependencies. A lockfile match warrants investigation, not an automatic runtime finding.
