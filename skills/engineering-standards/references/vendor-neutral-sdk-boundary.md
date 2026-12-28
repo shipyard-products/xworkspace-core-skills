@@ -21,3 +21,12 @@
 | 服务间通信 | TLS，按信任边界选择 mTLS；HTTP API 用 OpenAPI，RPC 用 gRPC/Protobuf | 校验对端身份、版本兼容、超时与幂等性 |
 
 协议用于互操作。Collector 和 FluxGate 是本项目的实现选择。厂商映射只在独立可选出口执行一次，Collector 仅使用声明式转换。需要厂商 SDK 时仍须单独打包为 FluxGate 可选扩展。
+
+## 按边界补充的通用契约
+
+按项目已有协议选择，避免为满足目录而引入依赖。
+
+- 信号传输遵循 [OTLP](https://opentelemetry.io/docs/specs/otlp/)，字段遵循 [OTel Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/)。跨服务用 [W3C Trace Context](https://www.w3.org/TR/trace-context/)。已有 Prometheus 拉取端按需保留 [OpenMetrics](https://prometheus.io/docs/specs/om/open_metrics_spec/)，同一指标避免双重采集。
+- 特性求值遵循 [OpenFeature 与 OFREP](https://openfeature.dev/specification/appendix-c/)。先验证 provider 的请求、错误、类型与降级契约，独立验证遥测出口。参考 [Collector 本地验收](../../operations-management/unified-observability-architecture/examples/README.md)。
+- HTTP 契约可采用 [OpenAPI](https://www.openapis.org/)，通用错误可用 [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)。已有专用协议继续使用原错误格式。RPC 可用 [gRPC 和 Protobuf](https://grpc.io/docs/what-is-grpc/introduction/)，异步事件可用 [CloudEvents](https://cloudevents.io/) 统一事件信封。业务幂等、顺序与重试另行定义。
+- 登录身份可用 [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html)，委托访问用 OAuth 2.0。服务端校验受信身份与权限，分流头、开关结果和 trace 元数据均不能作为权限凭据。

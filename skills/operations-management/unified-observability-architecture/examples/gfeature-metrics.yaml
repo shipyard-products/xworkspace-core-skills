@@ -1,0 +1,45 @@
+# Optional local proof for an isolated OTLP metrics branch. No remote export.
+receivers:
+  otlp/flags:
+    protocols:
+      http:
+        endpoint: 127.0.0.1:${env:FLAGS_PORT:-14318}
+processors:
+  filter/flags:
+    error_mode: propagate
+    metrics:
+      metric:
+        - 'name != "ofrep_evaluations_total" and name != "ofrep_evaluation_duration_ms"'
+        - 'name == "ofrep_evaluations_total" and (type != METRIC_DATA_TYPE_SUM or is_monotonic == false)'
+        - 'name == "ofrep_evaluation_duration_ms" and (type != METRIC_DATA_TYPE_HISTOGRAM or unit != "ms")'
+      datapoint:
+        - 'attributes["feature_flag.provider.name"] != "guance"'
+        - 'attributes["feature_flag.key"] == nil or attributes["feature_flag.key"] == ""'
+        - 'attributes["feature_flag.result.reason"] == nil or attributes["cache_status"] == "304"'
+  cumulative_to_delta/flags:
+    initial_value: drop
+    max_staleness: 15m
+  transform/flags:
+    error_mode: propagate
+    metric_statements:
+      - 'keep_keys(resource.attributes, ["service.name", "service.instance.id"])'
+      - 'keep_keys(scope.attributes, [])'
+      - 'set(metric.name, "gfeature.evaluations") where metric.name == "ofrep_evaluations_total"'
+      - 'set(metric.name, "gfeature.evaluation.duration") where metric.name == "ofrep_evaluation_duration_ms"'
+      - 'set(datapoint.attributes["gfeature.environment"], "${env:FLAGS_ENVIRONMENT:-local-test}")'
+      - 'set(datapoint.attributes["gfeature.flag_version"], datapoint.attributes["feature_flag.version"]) where datapoint.attributes["feature_flag.version"] != nil'
+      - 'set(datapoint.attributes["gfeature.outcome"], "success")'
+      - 'set(datapoint.attributes["gfeature.outcome"], "error") where datapoint.attributes["feature_flag.result.reason"] == "ERROR" or datapoint.attributes["feature_flag.result.reason"] == "error" or (datapoint.attributes["error.type"] != nil and datapoint.attributes["error.type"] != "")'
+      - 'keep_keys(datapoint.attributes, ["feature_flag.key", "feature_flag.result.reason", "feature_flag.result.variant", "gfeature.environment", "gfeature.flag_version", "gfeature.outcome"])'
+exporters:
+  file/proof:
+    path: ${env:FLAGS_OUTPUT}
+service:
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    metrics/flags:
+      receivers: [otlp/flags]
+      processors: [filter/flags, cumulative_to_delta/flags, transform/flags]
+      exporters: [file/proof]

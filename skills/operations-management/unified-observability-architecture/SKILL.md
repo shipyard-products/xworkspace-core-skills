@@ -30,6 +30,8 @@ Adopt specialized or converged collector patterns based strictly on runtime capa
   - Use FluxGate for optional proxying, scheduling, traffic splitting and vendor SDK adapters. A telemetry failure must never change a flag decision or routing result. Verify counters, histogram units, aggregation temporality and trace correlation independently.
   - Tracing collectors must not displace or duplicate established metrics or logs pipelines.
 
+For an isolated, synthetic test of optional OFREP metric mapping, use the [Collector verification guide](examples/README.md).
+
 ## 2. Centralized Observability and Anti-Silo Mandate
 
 - **Single Ingestion and Persistence Authority**:
