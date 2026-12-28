@@ -26,7 +26,8 @@ Adopt specialized or converged collector patterns based strictly on runtime capa
   - Collector responsibilities are strictly orthogonal. Never configure duplicate scraping or overlapping delivery for the same telemetry class.
   - Never attempt to replace Kubernetes-native metric scrapers with log processors lacking dynamic API service discovery.
 - **Distributed Tracing (On-Demand)**:
-  - Deploy OpenTelemetry (OTel) Collector selectively when application tracing is required.
+  - Use OTel Collector for centralized OTLP ingestion, filtering, bounded batching and export. Keep an independent neutral stream. Add declarative vendor mapping only in an optional export branch. Do not duplicate mapping in the gateway.
+  - Use FluxGate for optional proxying, scheduling, traffic splitting and vendor SDK adapters. A telemetry failure must never change a flag decision or routing result. Verify counters, histogram units, aggregation temporality and trace correlation independently.
   - Tracing collectors must not displace or duplicate established metrics or logs pipelines.
 
 ## 2. Centralized Observability and Anti-Silo Mandate

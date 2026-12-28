@@ -1,11 +1,11 @@
 # Skills
 
-本目录是仓库唯一的 Skill 入口，递归收录 **94 个 Skill 文件**，按 11 大能力域分类管理。
+本目录是仓库唯一的 Skill 入口，递归收录 **107 个 Skill 文件**，按 15 个一级目录分类管理。
 
 > [!IMPORTANT]
 > ### 核心自研验证资产 vs 上游引用技能包
 > - ⭐ **核心自研资产（实践·总结·验证）**：
->   - `engineering-standards/`：包含 14 项现有工程研发与交付规范，以及 1 项待运行验收的 Agent Team Harness 协作设计（Harness 工作流、Issue/PR 溯源、四仓执行归属、多环境发布、GitOps 等）。
+>   - `engineering-standards/`：包含 15 项现有工程研发与交付规范，以及 1 项待运行验收的 Agent Team Harness 协作设计（Harness 工作流、Issue/PR 溯源、四仓执行归属、多环境发布、GitOps 等）。
 >   - `operations-management/`：包含 11 项自研运维标准（真实灾备演练、统一可观测性架构、故障变更管理、Vault 凭据零落盘、Vault ESO TLS 证书同步与网关治理、DNS 边缘平滑切流、SLO 告警等）。
 > - **自研开发规范**：`development-standards/` 收录 7 类技术开发规范，以及编程范式、经典设计模式和云原生十二要素。
 > - **自研增长、SEO/GEO 与付费广告规范**：[`growth-web-seo-ads/`](growth-web-seo-ads/README.md)（MIT）收录 3 项面向多域名矩阵治理、付费广告接入与 10 步 GEO/SEO 审计的规范。
@@ -13,7 +13,7 @@
 
 | Category | 性质归属 | 用途说明 |
 |---|---|---|
-| ⭐ `engineering-standards/` | **自研核心；新 Harness 待运行验收** | 研发交付规范、发布治理、多环境隔离、代际升级与合规标准（14 项现有规约 + 1 项协作设计） |
+| ⭐ `engineering-standards/` | **自研核心；新 Harness 待运行验收** | 研发交付规范、发布治理、多环境隔离、代际升级与合规标准（15 项现有规约 + 1 项协作设计） |
 | ⭐ `operations-management/` | **作者实战验证核心** | 容灾备份、变更管理、Vault 凭据与 OIDC 治理、Vault ESO TLS 证书对账、网络边缘与 SLO（11 项标准，含系统/DB 三权分立、统一可观测性架构、Vault ESO TLS 证书治理） |
 | `development-standards/` | **自研开发规范** | 代码结构、语义复用、技术边界与行为验证，详见下方开发规范入口 |
 | [`growth-web-seo-ads/`](growth-web-seo-ads/README.md) | **自研规范（MIT）** | 多域名 SEO/AEO/GEO 与 AI Bot 治理、四大付费广告接入与归因隔离、10 步 GEO/SEO 全面审计 SOP（3 项） |

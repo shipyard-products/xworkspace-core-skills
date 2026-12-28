@@ -1,23 +1,23 @@
-# Vendor-neutral SDK boundary
+# 项目约束模板 · SDK 与可选扩展
 
-## Mandatory rule
+在项目根目录的 `AGENTS.md` 采用以下规则。根据项目技术栈补上实际构建命令、目标制品、开关默认值和回滚步骤。审查流程和 Go 双制品检查工具见 [vendor-neutral-sdk-boundary](../vendor-neutral-sdk-boundary/SKILL.md)。
 
-No vendor-specific SDK may enter a core repository's kernel, application runtime, shared library, browser bundle, mobile or desktop client, gateway core, or default image. This includes FluxGate itself. A disabled setting does not remove a dependency. Treat transitive linkage, generated bindings, bundled binaries, agents, dynamic imports, remote scripts and runtime injection the same as direct imports.
+## SDK 边界（强制）
 
-Use neutral contracts first. For telemetry use OpenTelemetry APIs and SDKs with OTLP. For flags use OpenFeature clients with an OFREP provider and explicit typed defaults. OFREP is a protocol. Do not place vendor SDKs, tokens, endpoint selection or vendor identity semantics in business logic. Derive identity on a trusted service. Treat feature evaluation as separate from authorization.
+- 核心服务、共享库、客户端、FluxGate 内核及默认镜像禁止引入厂商 SDK。直接和传递依赖、代码生成、动态加载、远程脚本、启动时注入及预打包二进制均纳入审查。运行时关闭仍须核查实际链接。
+- 默认采用中立协议和 SDK。进程内 HTTP、SQL、异步任务用 OpenTelemetry 采集并通过 OTLP 导出，支持编译裁剪和运行时关闭。其他语言和框架遵循同一原则。业务开关通过 OpenFeature 和 OFREP 求值，提供类型一致的安全默认值。凭证与可信身份留在服务端，授权独立执行。
+- 厂商 SDK 只能由独立构建、版本、制品及发布的可选 FluxGate 扩展持有。默认关闭，按路由或资源池启用。扩展缺失、超时、响应异常和关闭时均须有明确回退。遥测失败不得改变业务求值。跳转与泳道分别回滚，泳道异常回到稳定版。
+- PR 须说明依赖来源、核心与扩展制品边界、开关测试及回滚路径。检查源码、解析后的依赖图、最终制品和运行时加载。历史违规逐项登记并渐进迁移，禁止新增。分别记录已验证与未验证的构建、部署、业务和遥测结果。
 
-If a vendor SDK is necessary, its **only** integration point is an optional FluxGate extension. Build, version, package and release its dependency tree separately. The default FluxGate binary and image must build and run without it. Prefer a standard protocol if it provides the required capability. A runtime switch around a linked vendor package, a browser tag loader, a platform-specific wrapper in a core repository or a renamed shim does not satisfy this rule.
+## 可移植性与选型
 
-## Build and runtime switches
+| 边界 | 默认选择 | 验收证据 |
+| --- | --- | --- |
+| 跨服务上下文 | W3C Trace Context，按需白名单传递 Baggage | 入口、下游与异步任务的父子关系或 Span Link，拒绝用 Baggage 授权 |
+| 埋点、字段和导出 | OpenTelemetry API/SDK、Semantic Conventions、OTLP | 记录语义版本、单位、基数和聚合时态，保留原始中立出口 |
+| 特性决策 | OpenFeature API、Provider 与 OFREP | 类型、默认值、可信身份、命中原因、错误和独立回滚 |
+| 集中接收和转换 | OTel Collector 独立管线，按需附加声明式厂商映射 | 单一转换点，验证计数守恒、重启、限流和出口故障隔离 |
+| 代理与分流 | FluxGate 可选插件按路由、池选择上游 | 稳定分桶、超时回退、可独立下线，不重复计算同一次求值 |
+| 服务间通信 | TLS，按信任边界选择 mTLS；HTTP API 用 OpenAPI，RPC 用 gRPC/Protobuf | 校验对端身份、版本兼容、超时与幂等性 |
 
-Keep in-process instrumentation in the workload. For example, use OTel for Gin request spans, database/sql driver spans, outgoing HTTP and asynchronous producer/consumer context propagation. A network proxy alone cannot recover internal spans. Apply the same rule to equivalent libraries in other languages.
-
-Provide a documented compile-time option for each supported target to include the neutral SDK or compile it out. Preserve the application interface with a no-op implementation. A runtime disable or exporter failure must not activate any vendor tracer. Test both artifacts and the enabled binary with collection disabled. Verify trace context continuity across HTTP and task boundaries, one span per intended operation and no secrets in attributes. Vendor-specific metric name and label mapping belongs in the optional extension. Keep flag default values and routing independent of telemetry delivery.
-
-## Acceptance and migration
-
-1. Name the target product, kernel, artifact and dependency owner. Inspect manifests, resolved production graphs, source imports, startup scripts, dynamically loaded assets and the shipped artifact or SBOM. Distinguish tooling, test-only references and protocol strings from executable dependencies. A lockfile match warrants investigation, not an automatic runtime finding.
-2. Reject a change introducing a vendor SDK into any core path. Verify the standard-only build with the extension absent. Compare dependency evidence and browser network requests for both states. Missing evidence is unverified.
-3. The optional extension must be explicitly enabled per route or pool, use bounded timeouts and least-privilege credentials held outside clients, and expose only neutral results. Deny client-supplied identity overrides. Keep telemetry payloads free of credentials and personal data.
-4. Test absent, disabled, healthy, timed-out, malformed and unavailable provider states. Verify rollback independently of application releases. For example, default the workspace lane to stable and keep its rollout independent from the navigation flag.
-5. Inventory existing violations by repository and commit. Remove them incrementally with a tested replacement and reversible rollout. Do not silently disable authentication, purchase processing, telemetry or required platform behavior. Existing violations confer no exception for new dependencies. Report source, build, deployment and live verification separately.
+协议用于互操作。Collector 和 FluxGate 是本项目的实现选择。厂商映射只在独立可选出口执行一次，Collector 仅使用声明式转换。需要厂商 SDK 时仍须单独打包为 FluxGate 可选扩展。
