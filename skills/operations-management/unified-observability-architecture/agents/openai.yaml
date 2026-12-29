@@ -1,4 +1,4 @@
 interface:
   display_name: "Unified Observability Architecture"
   short_description: "Architectural rules and collector governance for metrics, logs, and traces."
-  default_prompt: "Use $unified-observability-architecture to evaluate collector responsibilities, central telemetry routing, and edge-to-cluster observability standards."
+  default_prompt: "使用 $unified-observability-architecture 审查应用标准协议、Collector 专属厂商字段转换与出口鉴权，验证中立链路和独立回退。"

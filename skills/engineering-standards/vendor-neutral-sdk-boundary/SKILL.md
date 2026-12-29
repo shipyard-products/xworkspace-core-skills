@@ -11,13 +11,21 @@ No vendor-specific SDK may enter a core repository's kernel, application runtime
 
 Use neutral contracts first. For telemetry use OpenTelemetry APIs and SDKs with OTLP. For flags use OpenFeature clients with an OFREP provider and explicit typed defaults. OFREP is a protocol. Do not place vendor SDKs, tokens, endpoint selection or vendor identity semantics in business logic. Derive identity on a trusted service. Treat feature evaluation as separate from authorization.
 
-If a vendor SDK is necessary, its **only** integration point is an optional FluxGate extension. Build, version, package and release its dependency tree separately. The default FluxGate binary and image must build and run without it. Prefer a standard protocol if it provides the required capability. A runtime switch around a linked vendor package, a browser tag loader, a platform-specific wrapper in a core repository or a renamed shim does not satisfy this rule.
+Applications use standard protocols only. Emit neutral OpenTelemetry signals over OTLP to a trusted Collector and use OpenFeature with OFREP for flag evaluation. Application credentials may authenticate that internal hop. Never inject a telemetry vendor's token, endpoint, header or field mapping into application code, SDK configuration, images or startup hooks.
+
+Only an optional Collector export branch may translate vendor fields and authenticate to the telemetry vendor. Use declarative processors and exporters with a scoped runtime secret. Keep the neutral archive independent. FluxGate may route traffic but must not translate telemetry or supply vendor telemetry credentials.
+
+For non-telemetry integrations only, if a vendor SDK is necessary, its **only** integration point is an optional FluxGate extension. Build, version, package and release its dependency tree separately. The default FluxGate binary and image must build and run without it. Prefer a standard protocol if it provides the required capability. A runtime switch around a linked vendor package, a browser tag loader, a platform-specific wrapper in a core repository or a renamed shim does not satisfy this rule.
 
 ## Build and runtime switches
 
 Keep in-process instrumentation in the workload. For example, use OTel for Gin request spans, database/sql driver spans, outgoing HTTP and asynchronous producer/consumer context propagation. A network proxy alone cannot recover internal spans. Apply the same rule to equivalent libraries in other languages.
 
 Provide a documented compile-time option for each supported target to include the neutral SDK or compile it out. Preserve the application interface with a no-op implementation. A runtime disable or exporter failure must not activate any vendor tracer. Test both artifacts and the enabled binary with collection disabled. Verify trace context continuity across HTTP and task boundaries, one span per intended operation and no secrets in attributes. Keep vendor-specific mapping in a separately enabled export branch. Use declarative Collector transforms or an optional FluxGate extension. Vendor SDKs remain restricted to separately packaged FluxGate extensions. Keep flag default values and routing independent of telemetry delivery.
+
+## Telemetry review
+
+Inspect rendered workload and Collector settings with values redacted. Reject vendor OTLP destinations and headers even when the application uses a standard SDK. Compare a synthetic trace and metric before and after fan-out. Require one copy per intended destination, unchanged parent IDs and no vendor fields in the archive. Disable the vendor branch and check neutral delivery and flag defaults. Record ingestion and dashboard results separately.
 
 ## Acceptance and migration
 
