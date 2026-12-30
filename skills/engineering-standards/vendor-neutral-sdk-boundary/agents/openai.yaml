@@ -1,4 +1,4 @@
 interface:
   display_name: "中立 SDK 与扩展边界"
   short_description: "核查核心依赖与交付制品，验证 OTel 开关和可选网关插件隔离"
-  default_prompt: "使用 $vendor-neutral-sdk-boundary 核查本项目的 SDK 依赖、制品、运行时加载与回退路径。"
+  default_prompt: "使用 $vendor-neutral-sdk-boundary 审查应用标准协议、Collector 专属厂商字段转换与出口鉴权，验证中立链路和独立回退。"

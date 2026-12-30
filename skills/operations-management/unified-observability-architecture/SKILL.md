@@ -5,7 +5,11 @@ description: Architectural constraints, collector responsibilities, telemetry to
 
 # Unified Observability Architecture
 
-**Mandatory [vendor-neutral SDK boundary](../../engineering-standards/references/vendor-neutral-sdk-boundary.md).** Keep every vendor SDK out of core code and artifacts. Default to OpenTelemetry/OTLP and OpenFeature/OFREP. Only independently packaged, optional FluxGate extensions may carry vendor SDKs.
+**Mandatory [vendor-neutral SDK boundary](../../engineering-standards/references/vendor-neutral-sdk-boundary.md).** Keep every vendor SDK out of core code and artifacts. Default to OpenTelemetry/OTLP and OpenFeature/OFREP. Only non-telemetry integrations may use separately packaged FluxGate SDK extensions.
+
+Applications use standard protocols only. Emit neutral OpenTelemetry signals over OTLP to a trusted Collector and use OpenFeature with OFREP for flag evaluation. Application credentials may authenticate that internal hop. Never inject a telemetry vendor's token, endpoint, header or field mapping into application code, SDK configuration, images or startup hooks.
+
+Only an optional Collector export branch may translate vendor fields and authenticate to the telemetry vendor. Use declarative processors and exporters with a scoped runtime secret. Keep the neutral archive independent. FluxGate may route traffic but must not translate telemetry or supply vendor telemetry credentials.
 
 All systems must stream telemetry to a centralized, persistent observation plane under uniform architectural constraints, decoupled collector responsibilities, and zero-leak credential governance. Telemetry must be collected actively, buffered reliably against network partitions, and governed through declarative GitOps profiles without fragmented edge storage silos.
 
@@ -27,7 +31,7 @@ Adopt specialized or converged collector patterns based strictly on runtime capa
   - Never attempt to replace Kubernetes-native metric scrapers with log processors lacking dynamic API service discovery.
 - **Distributed Tracing (On-Demand)**:
   - Use OTel Collector for centralized OTLP ingestion, filtering, bounded batching and export. Keep an independent neutral stream. Add declarative vendor mapping only in an optional export branch. Do not duplicate mapping in the gateway.
-  - Use FluxGate for optional proxying, scheduling, traffic splitting and vendor SDK adapters. A telemetry failure must never change a flag decision or routing result. Verify counters, histogram units, aggregation temporality and trace correlation independently.
+  - Use FluxGate for optional proxying, scheduling, traffic splitting and non-telemetry adapters. A telemetry failure must never change a flag decision or routing result. Verify counters, histogram units, aggregation temporality and trace correlation independently.
   - Tracing collectors must not displace or duplicate established metrics or logs pipelines.
 
 For an isolated, synthetic test of optional OFREP metric mapping, use the [Collector verification guide](examples/README.md).
@@ -56,6 +60,11 @@ For an isolated, synthetic test of optional OFREP metric mapping, use the [Colle
 
 ## 4. Security, Identity, and Credential Governance
 
+- **Exporter acceptance**
+  - Verify destination, protocol, credential reference and header names per signal without logging secret values. Check rendered manifests for accidental credential inheritance.
+  - Route the full service trace, including request ancestors. Test matching, unrelated and missing service identities. Preserve trace IDs, span IDs and parent links. Never synthesize a business parent to satisfy a chart.
+  - Check sent, failed, refused, enqueue failure and queue depth by exporter and signal. A shared receiver may refuse data before any exporter sees it. Bound retries, test backpressure and isolate a branch in a separate process when required.
+  - Compare raw stored samples with dashboard filters in the same window. A successful POST alone cannot prove ingestion or chart compatibility.
 - **Transport and Edge Authentication**:
   - All cross-network telemetry streams must be encrypted via TLS.
   - Central ingestion gateways must enforce strict authentication (e.g., HTTP Basic Auth or Bearer tokens) at the perimeter.
