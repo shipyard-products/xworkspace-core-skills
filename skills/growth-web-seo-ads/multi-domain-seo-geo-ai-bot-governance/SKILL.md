@@ -4,7 +4,7 @@ description: >-
   四层多域名矩阵的 SEO / AEO / GEO、robots.txt、llms.txt 与 AI Bot（WAF）治理规范。
   明确公司品牌主站（example.com）、基础 SaaS Core 平台（www.platform.example / console.platform.example）、现役在线产品（product-a.platform.example）
   与预留在线产品（product-b.platform.example / product-c.platform.example）的域名边界、Canonical、JSON-LD、动态 Sitemap/llms.txt
-  单源生成、特定 AI 爬虫全站封禁、搜索与 AI 引用白名单保护及边缘发布协同标准。
+  单源生成、Anthropic 六爬虫全站封禁（大小写不敏感单规则）、搜索与 AI 引用白名单保护及边缘发布协同标准。
   当涉及多域名 SEO/GEO 改造、新增产品子域名上线、/panel/ops/ai-bot-policy 规则配置或内容边缘发布时激活。
 ---
 
@@ -36,8 +36,9 @@ description: >-
 
 | 策略组 | User-Agent 清单 | `robots.txt` 策略 | WAF 边缘动作 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| **强制全站封禁（Anthropic）** | `ClaudeBot`、`Claude-SearchBot`、`Claude-User`、`Claude-Agent` | 全域名显式 `Disallow: /*`（或 `Disallow: /`） | `/panel/ops/ai-bot-policy` **强制锁定**，默认以 **拒绝（Block / 403）** 下发 Cloudflare WAF | 四个 UA 缺一不可；严禁被可见度白名单或误操作清空（若站方策略调整，须经统一治理配置变更）。 |
+| **强制全站封禁（Anthropic）** | `ClaudeBot`、`Claude-SearchBot`、`Claude-User`、`Claude-Agent`、`Claude-Web`、`anthropic-ai` | 全域名显式 `Disallow: /*`（或 `Disallow: /`） | `/panel/ops/ai-bot-policy` **强制锁定**，使用 **`lower(http.user_agent)` 合并为 1 条规则**以 **拒绝（Block / 403）** 下发 Cloudflare WAF（放行 `/robots.txt`） | 六个 UA 缺一不可；保护 Free 套餐 5 条规则配额，且严禁因第三方扫描器报扣分而解封（若站方策略调整，须经统一治理配置变更）。 |
 | **受保护搜索与 AI 引用白名单** | `Googlebot`、`Bingbot`、`OAI-SearchBot`、`ChatGPT-User`、`PerplexityBot`、`Perplexity-User`、`Applebot`、`DuckAssistBot`、`GrokBot`、`xAI-Bot` | 各站公开路由明确 `Allow` | **严禁写入 WAF 拒绝规则**（前后端 `sanitizeBlockedBots` 双重拦截踢出） | 保障 Google/Bing 收录及 ChatGPT、Perplexity、Apple、DuckDuckGo、xAI/Grok 检索引用可见度。 |
+| **漏洞扫描探针拦截** | `*`（任意 UA 访问探针路径） | 不依赖 `robots.txt` | WAF 自定义规则使用 **`contains "/.env"` / `contains "/.git"`**（严禁仅用 `starts_with`） | 同时拦截根目录及 `/docs/.env`、`/docs/.git/config` 等子路径扫描噪音。 |
 | **可选内容路径限制组** | `Baiduspider`、`Bytespider`、`TikTokSpider`、`Doubaobot`、`Sogou`、`TencentBot` | 在 `example.com` 允许首页与产品概览，拦截 `/docs/`、`/blog/`、`/blogs/`、`/ebooks/`、`/products/open-platform` | 在 `/panel/ops/ai-bot-policy` 按需勾选观察/质询/拒绝 | 保护原创技术文档与长文章免受低回报批量采集。 |
 
 ### 2. 运营控制入口：`/panel/ops/ai-bot-policy`
@@ -48,9 +49,11 @@ description: >-
   3. **WAF 边缘拦截下发**：对接 Cloudflare Rulesets API / Webhook，管理 Cloudflare API Token 表单时 `secret` 必须使用 `autocomplete="off"`。
 
 ### 3. 已知边缘覆盖陷阱（上线必须核对）
-1. **Cloudflare Managed `robots.txt`（AI Crawl Control）**：若 Cloudflare Zone（如 `platform.example` Zone ID `<CLOUDFLARE_ZONE_ID>`）在 Dashboard 开启 Managed `robots.txt` / Content Signals，会直接覆盖源站 `robots.ts` 且可能放行未授权爬虫（如 `Claude-SearchBot` / `Claude-User` / `Claude-Agent`）。必须到 Cloudflare Dashboard 关闭该托管开关。
+1. **Cloudflare Managed `robots.txt`（AI Crawl Control）冲突特征**：若 Cloudflare Zone（如 `platform.example` Zone ID `<CLOUDFLARE_ZONE_ID>`）开启 Managed `robots.txt` / Content Signals，会在 `robots.txt` 顶部注入 `# BEGIN Cloudflare Managed content`：一方面可能对 `Perplexity-User`、`ChatGPT-User`、`Google-Agent`、`Google-NotebookLM` 输出 `Disallow: /`（与源站下方 `Allow: /` 直接冲突），另一方面可能将源站 `Content-Signal: search=yes, ai-input=yes, ai-train=no` 篡改为 `ai-train=yes`。必须到 Cloudflare Dashboard 关闭该托管注入并保留自定义 6-UA 受限爬虫 WAF 规则。
 2. **`frontend-router` Worker `/robots.txt` 静态短路**：若 Cloudflare 前置 Worker 在网关层拦截并返回静态 `Allow: /` 模板，会绕过源站动态 `src/app/robots.ts`；需确认 `/robots.txt` 与 `/llms.txt` 均透传源站或同步按 Host 规则渲染。
 3. **K3s Pod 持久化 WAF Token**：控制台服务（如 `web-saas-console`）需通过 Vault / `ExternalSecret` 注入 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ZONE_TAG`，避免仅写入容器本地临时文件在重建后失效。
+4. **静态导出 `trailingSlash: true` 与 SSR 路由/预取错配**：Next.js `static-dashboard` 开启 `trailingSlash: true` 时，`<Link>` 会自动给无斜杠 SSR 路由（如 `/download`、`/account-deletion`）拼上 `/` 触发 `308` 回跳，需通过原生 `<a>` 绕开；同时须在网关/Router 为已分流到 CF Pages 的静态路由补充 `/__next.*.txt` 与 `/index.txt` 分流规则，防止 RSC 预取大量 `404`。
+5. **`/mcp` 端点的 HTTP 方法边界**：严禁将 `/mcp` 全方法 `308` 重定向到 `server-card.json`（会打断 `POST /mcp` JSON-RPC 通信），应保持透传至实际 MCP 服务端（如 `content-edge`）。
 
 ---
 
@@ -64,6 +67,8 @@ description: >-
    - 公开战略页面通过 `buildLanguageAlternates()` 输出对应当前 Host 的双向 `alternates.languages`（`zh` / `en` / `x-default`）。
 3. **结构化数据（JSON-LD）与安全输出**：
    - 全部 `<script type="application/ld+json">` 必须做 `JSON.stringify(...).replace(/</g, '\\u003c')` 转义防 XSS。
+   - **可见 DOM 一致性**：`FAQPage` 与 `Offer` 中的问答和价格必须在页面 HTML/DOM 中真实可见，严禁隐藏式 Schema。
+   - **Hugo 子站单图谱与引号保留**：`docs`/`blogs`/`ebooks` 等静态子站的 `hugo.yaml` 必须设置 `minify.tdewolff.html.keepQuotes: true`（避免 HTML5 去引号导致严格解析器漏检 `<meta>`/`<link>`），且每个页面仅输出 1 份统一 JSON-LD（避免 `schema.html` 与 `head-end.html` 冲突重复）。
    - **产品/价格/下载/文档/推荐页**：必须包含 `BreadcrumbList`；产品页附 `SoftwareApplication`。
    - **博客集群（`services/content-service` → `cf_content_edge`）**：
      - `/blogs` 列表页输出 `CollectionPage` + `BreadcrumbList`、`canonical="https://example.com/blogs"`、完整 `<title>` 与 `<meta name="description">`。

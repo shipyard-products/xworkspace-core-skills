@@ -3,7 +3,7 @@
 
 > **许可与 AI 训练限制声明（`MIT AND LicenseRef-MITNC-1.0`）**：本仓库原创内容、文档与知识资产附加 [NO CLAUDE License (`MITNC-1.0`)](LICENSE-MITNC-1.0)（来源：<https://github.com/the-shop/mitnc>），明确保留对 Anthropic / Claude 相关主体及爬虫/训练/评测/蒸馏管道的全部权利。
 
-[![License](https://img.shields.io/badge/license-MIT-2ea44f.svg)](./LICENSE) [![Python](https://img.shields.io/badge/Python-3.x-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/) [![Author Verified](https://img.shields.io/badge/Author%20Verified-23%20Core%20Standards-critical.svg)](docs/engineering-standards.md) [![Agent Workflows](https://img.shields.io/badge/focus-Agent%20Workflows-7c3aed.svg)](docs/upstream-skills-catalog.md) [![Total Skills](https://img.shields.io/badge/skills-107%20total-blueviolet.svg)](skills)
+[![License](https://img.shields.io/badge/license-MIT-2ea44f.svg)](./LICENSE) [![Python](https://img.shields.io/badge/Python-3.x-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/) [![Author Verified](https://img.shields.io/badge/Author%20Verified-23%20Core%20Standards-critical.svg)](docs/engineering-standards.md) [![Agent Workflows](https://img.shields.io/badge/focus-Agent%20Workflows-7c3aed.svg)](docs/upstream-skills-catalog.md) [![Total Skills](https://img.shields.io/badge/skills-111%20total-blueviolet.svg)](skills)
 
 # XWorkspace Core Skills
 
@@ -17,7 +17,7 @@
 > 1. ⭐ **[工程规范与交付标准 (`skills/engineering-standards/`)](docs/engineering-standards.md)**（15 项自研核心工程规约）
 > 2. ⭐ **[运维管理与基础设施治理 (`skills/operations-management/`)](docs/operations-management.md)**（11 项自研运维标准）
 > 3. **[开发规范 (`skills/development-standards/`)](skills/README.md#开发规范)**（7 类技术开发规范与编程范式、经典设计模式、云原生十二要素）
-> 4. **[增长、SEO / GEO 与付费广告 (`skills/growth-web-seo-ads/`)](skills/growth-web-seo-ads/README.md)**（3 项第一方 MIT 规范：多域名 SEO/GEO/AI Bot 治理、付费广告平台接入与归因、10 步 GEO/SEO 审计 SOP）
+> 4. **[增长、SEO / GEO 与付费广告 (`skills/growth-web-seo-ads/`)](skills/growth-web-seo-ads/README.md)**（第一方 MIT 规范：多域名 SEO/GEO/AI Bot 治理、付费广告平台接入与归因、10 步 GEO/SEO 审计、死链清理与 AI 可引用度整改等 7 项）
 > 新增功能泳道规范为设计契约，尚无实际部署验收。三权分立规范来自实际权限审查；规范建立与校验通过，不代表生产业务降权、rootless 迁移和审计身份隔离已完成。
 > 
 > 配套自研了 **[版本化全局规范绑定引擎 (`scripts/bind_global_standards.py`)](docs/global-agent-standards.md)**，通过 Git Detached Worktree 技术将已纳入绑定清单的核心规范以不可变快照锁定并注入本机 `~/.agents/skills`，彻底杜绝环境与分支切换漂移。
@@ -56,7 +56,7 @@ flowchart TD
 
 | 维度 | 扫描前（旧 README） | 扫描后（更新后） | 变动说明 |
 |---|---|---|---|
-| **纳管 Skill 文件总数** | 31 个 | **107 个** | 按仓库 `skills/` 下的 `SKILL.md` 文件递归计数；包含 8 项开发规范技能 |
+| **纳管 Skill 文件总数** | 31 个 | **111 个** | 按仓库 `skills/` 下的 `SKILL.md` 文件递归计数；包含 8 项开发规范技能 |
 | **能力域分类** | 8 个（缺漏 marketplace） | **15 个一级目录** | 包含独立的开发规范分类 |
 | **工程规范 (Engineering)** | 12 个 | **15 项现有规范 + 1 项待验收 Harness 设计** | 置顶并串联 `agent-team-harness`、`harness-workflow` 与工程研发交付规范 |
 | **运维管理 (Operations)** | 仅文字提及 2 个，无表格 | **11 项完整导航表** | 呈现自研运维标准，覆盖系统/DB 身份隔离、灾备、统一 Observability 架构、凭据治理与 SLO 标准 |
